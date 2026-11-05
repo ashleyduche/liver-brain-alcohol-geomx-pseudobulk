@@ -1,12 +1,12 @@
 # Pseudobulk Analysis of Alcohol Effects in Liver and Brain GeoMx Data
 
-This repository runs a pseudobulk differential expression analysis on the GeoMx counts, step by step. Within each tissue region, such as the plaque-bearing hippocampus, the ROIs from each mouse are summed into one pseudobulk sample. After quality control of the ROIs, mice, and genes, DESeq2 compares the alcohol and control pseudobulk samples within each region. The resulting DEGs are then compared with the published DEG lists in `glist_all.xlsx`.
+This repository runs a pseudobulk differential expression analysis on GeoMx spatial transcriptomics counts and compares to results from "Hepatic and Brain Spatial Gene Expression Changes in Intragastric Alcohol Fed APP/PS1 Alzheimer's Disease Mouse Model" publication to this psuedobulk analysis. Within individual tissue region, ROIs from each mouse are summed into a single pseudobulk sample. After quality control of the ROIs, mice, and genes, DESeq2 compares the alcohol and control pseudobulk samples within each region. The resulting DEGs are then compared with the published DEG lists in `glist_all.xlsx`.
 
-The DEGs use the same cutoffs as the published analysis, an adjusted p-value of at most 0.01 and an absolute log2 fold change above 0.32. The QC and filtering steps follow the practices taught by Ming Tang in the [Chatomics](https://chatomics.com/) Field Guide, which is hosted at [divingintogeneticsandgenomics.com](https://divingintogeneticsandgenomics.com/learn/guides/).
+The DEGs use the same cutoffs as the published analysis, an adjusted p-value ≥ 0.01 and an |log2 fold change| > 0.32.
 
-The data are the published NanoString GeoMx Whole Transcriptome Atlas counts from GEO [GSE324193](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE324193). The study includes four APP/PS1 mice. Mice 6868 and 6870 were fed alcohol, and mice 6876 and 6880 are controls. Each mouse contributes two to four ROIs to each of six ROI types across the cortex, the hippocampus, and the liver.
+The published NanoString GeoMx Whole Transcriptome Atlas counts can be accessed from GEO [GSE324193](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE324193). The study includes four APP/PS1 mice, with two chronically fed alcohol for 5 weeks (6868,6870) and two control mice (6876,6880). Each mouse contributes two to four ROIs across the following regions: non-plaque and plaque-bearing cortex and hippocampus regions along with perivenous and periportal regions from the liver.
 
-> **This is an exploratory analysis.** Each group has only two mice. The Chatomics guides treat designs with three or fewer samples per group as underpowered, so the genes found here are best treated as candidates for further validation.
+> **This is an exploratory analysis.** Each group has only two mice. Due to having less than three samples per grou, this analysis is considered underpowered, so the genes found here are best treated as candidates for further validation.
 
 ## Why Pseudobulk
 
