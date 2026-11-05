@@ -1,0 +1,7 @@
+roi,edger_tested,deseq2_tested,edger_degs,deseq2_degs,shared,edger_only,deseq2_only,log2FC_correlation,pvalue_rank_corr
+plaqueCortex,15570,15570,1,1,1,0,0,0.999,0.972
+nonplaqueCortex,18549,18549,0,0,0,0,0,0.999,0.911
+plaqueHippo,16624,13723,527,712,463,64,249,1,0.768
+nonplaqueHippo,17024,17024,0,0,0,0,0,1,0.987
+periportal,19303,19303,7,5,4,3,1,0.995,0.841
+perivenous,18235,4094,45,21,16,29,5,0.999,0.976
