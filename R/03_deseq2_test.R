@@ -13,7 +13,7 @@ for (roi_name in names(cfg$rois)) {
   dds <- DESeqDataSetFromMatrix(countData = pb_counts, colData = pb_group, design = ~ Group)
   dds <- estimateSizeFactors(dds)
 
-  # Remove genes whose counts add up to less than 10, the published pre filter
+  # Remove genes whose counts add up to less than 10, the published pre-filter
   # Summing ROIs does not change a gene's total, so this keeps the same genes as the published filter
   keep_genes <- rowSums(counts(dds)) >= cfg$thresholds$min_rowsum_prefilter
   dds <- dds[keep_genes, ]
