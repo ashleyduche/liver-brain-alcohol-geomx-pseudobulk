@@ -4,13 +4,13 @@ This repository runs a pseudobulk differential gene expression analysis of GeoMx
 
 The DEGs use the same cutoffs as the published analysis, an adjusted p-value ≤ 0.01 and an |log2 fold change| > 0.32.
 
-The published NanoString GeoMx Whole Transcriptome Atlas counts can be accessed from GEO [GSE324193](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE324193). The study includes four APP/PS1 mice which included two chronically fed alcohol for 5 weeks (6868,6870) and two control mice (6876,6880). From each mouse, six regions of interest (ROIs) were explored including the plaque-bearing and plaque-free cortex, the plaque-bearing and plaque-free hippocampus, and the periportal and perivenous liver.
+The published NanoString GeoMx Whole Transcriptome Atlas counts can be accessed from GEO [GSE324193](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE324193). The study includes four APP/PS1 mice, two chronically fed alcohol for 5 weeks (6868, 6870) and two controls (6876, 6880). From each mouse, two to four regions of interest (ROIs) were collected in each of six regions: the plaque-bearing and plaque-free cortex, the plaque-bearing and plaque-free hippocampus, and the periportal and perivenous liver.
 
-> **This is an exploratory analysis.** Each group has only two mice. Due to having less than three samples per group, this analysis is considered underpowered. Genes found here are exploratory and require further validation.
+> **This is an exploratory analysis.** Each group has only two mice. With fewer than three samples per group, this analysis is considered underpowered, so the genes found here are exploratory and require further validation.
 
 ## Why Pseudobulk
 
-Treating individual ROIs from the same mouse as independent samples introduces pseudoreplication, potentially inflating statistical significance and producing artificially smaller p-values. This occurs because ROIs from the same mouse share correlated gene expression patterns, which DESeq2 does not account for when treating them as independent observations. Aggregating raw counts across ROIs from each mouse makes the mouse the biological replicate, allowing differential expression to be assessed across animals rather than individual ROIs.
+Treating individual ROIs from the same mouse as independent samples introduces pseudoreplication, potentially inflating statistical significance and producing artificially small p-values. This occurs because ROIs from the same mouse share correlated gene expression patterns, which DESeq2 does not account for when treating them as independent observations. Aggregating raw counts across ROIs from each mouse makes the mouse the biological replicate, allowing differential expression to be assessed across animals rather than individual ROIs.
 
 ## Steps
 
@@ -18,33 +18,34 @@ Each step is its own script in `R/`, and `run_pipeline.R` runs them in order.
 
 | Step | Script | What it does |
 |---|---|---|
-| 1 | `01_read_data.R` | load geo metadata and raw counts |
+| 1 | `01_read_data.R` | Loads the GEO metadata and raw counts |
 | 2 | `02_roi_qc.R` | Checks each ROI’s total counts and whether its gene signal (Q3) is above its LOQ |
 | 3 | `03_make_pseudobulk.R` | Sums raw counts of ROIs from each mouse |
-| 4 | `04_sample_qc.R` | Checks each tissue-specifc ROI across all mice using PCA & sample correlation |
-| 5 | `05_gene_filter.R` | Filters genes below LOQ in ≥2 mice |
-| 6 | `06_deseq2_test.R` | Compares control vs. alcohol-treated samples using DESeq2 and checks model-fit |
+| 4 | `04_sample_qc.R` | Checks each tissue-specific ROI type across all mice using PCA and sample correlation |
+| 5 | `05_gene_filter.R` | Removes genes that are not above the LOQ in ≥2 mice |
+| 6 | `06_deseq2_test.R` | Compares control and alcohol-treated samples using DESeq2 and checks the model fit |
 | 7 | `07_compare_paper_lists.R` | Compares pseudobulk DEGs with the published DEG lists |
 | 8 | `08_publication_figures.R` | Draws the main comparison figures |
 
-**Step 1.** Loads and formats meta data appropriately including identifying correct header row and extracting mouse ID from sample names. Next, the `NegProbe-WTX` is removed from genes before differential expression analysis.
+**Step 1.** Loads and formats the metadata, including identifying the correct header row and extracting the mouse ID from each sample name. The `NegProbe-WTX` row is then removed from the gene counts before differential expression analysis and kept for calculating the LOQ.
 
-**Step 2.** GeoMx negative control probes (NegProbe-WTX) measure nonspecific binding and establish the background used to calculate each ROI’s limit of quantification (LOQ). ROIs are removed if their upper quartile (Q3) count does not exceed the LOQ, indicating poor signal quality. ROIs with library sizes or Q3 counts >3 robust z-scores from others of the same type are flagged for review but retained.
+**Step 2.** GeoMx negative control probes (NegProbe-WTX) measure nonspecific binding and establish the background used to calculate each ROI’s limit of quantification (LOQ). ROIs are removed if their upper quartile (Q3) count does not exceed the LOQ, indicating poor signal quality. ROIs whose library size or Q3 to LOQ ratio is more than 3 robust z-scores from the other ROIs of the same type are flagged for review but retained.
 
 **Step 3.** For each ROI type, raw counts are summed across ROIs from the same mouse, generating four samples per ROI type. Counts are summed rather than averaged, as recommended for pseudobulk analysis. Negative probe counts are similarly summed to calculate a mouse-specific LOQ for each ROI type.
 
 **Step 4.** The four mice in each ROI type are transformed with `rlog(blind = TRUE)`, the transform recommended for small designs. The script draws a PCA of the 500 most variable genes and computes the Pearson correlation between mice. A pair of mice is flagged if their correlation is below 0.8. With two mice per group, a mouse is not removed on these plots alone.
 
-**Step 5.** Filter genes by removing those whose summed counts are not above background noise (LOQ) in at least 2 mice.
+**Step 5.** Genes are filtered by removing those whose summed counts are not above background noise (LOQ) in at least 2 mice.
 
 **Step 6.** DESeq2 fits a model with group as its only term, using its default median-of-ratios normalization and the Wald test. `results()` is run with `alpha = 0.01` so that DESeq2's independent filtering is tuned to the same cutoff used to call DEGs. A DEG has an adjusted p-value of at most 0.01 and an absolute log2 fold change above 0.32. Shrunken fold changes from `lfcShrink(type = "apeglm")` are saved for the MA plots and for ranking, while DEGs use the unshrunken fold change to match the published cutoff. The script saves a p-value histogram, a dispersion plot, an MA plot, and a volcano plot for every ROI type.
 
-**Step 7.** Identify log2 fold changes and adjusted p-values for psuedobulk analysis and published list.
+**Step 7.** Records the log2 fold changes and adjusted p-values from both the pseudobulk analysis and the published lists for every gene in either list.
+
 ## Quality Control
 
-**ROIs.** All 72 ROIs passed, and none were removed. Every ROI's Q3 (75%) count is above its LOQ. The Q3 count is about 3 times the LOQ in the liver ROIs and only 1.3 to 1.5 times the LOQ in the brain ROIs. This indicates the brain data is closer to the noise floor. Eleven ROIs were flagged for an unusual library size or Q3 to LOQ ratio. Six of them are brain ROIs from mouse 6870, which has smaller libraries in every brain ROI type. This is a difference across the whole mouse rather than a single failed ROI in which DESeq2's size factors correct for, allowing these ROIs to be kept.
+**ROIs.** All 72 ROIs passed, and none were removed. Every ROI's Q3 (75th percentile) count is above its LOQ. The Q3 count is about 3 times the LOQ in the liver ROIs and only 1.3 to 1.5 times the LOQ in the brain ROIs. This indicates that the brain data are closer to the noise floor. Eleven ROIs were flagged for an unusual library size or Q3 to LOQ ratio. Six of them are brain ROIs from mouse 6870, which has smaller libraries in every brain ROI type. This reflects a difference across the whole mouse rather than a single failed ROI. DESeq2's size factors correct for this difference, so these ROIs were kept.
 
-**Mice.** The four mice in each tissue-specific ROI correlate with each other (0.974 or higher) ensuring no failed samples. In the plaque-bearing hippocampus, the alcohol and control mice separate on the first principal component. In the other ROI types the groups do not separate as cleanly, and mouse 6868 often sits apart from the other three.
+**Mice.** The four mice in each tissue-specific ROI type correlate highly with each other (Pearson r ≥ 0.974), indicating that no sample failed. In the plaque-bearing hippocampus, the alcohol and control mice separate on the first principal component. In the other ROI types, the groups do not separate as cleanly, and mouse 6868 often sits apart from the other three.
 
 **Gene filter.** Bulk RNA-seq analyses commonly remove genes with many zero counts, or genes with fewer than 10 counts in most samples, because such genes are expressed too lowly to test reliably. Both rules assume that a gene that is not expressed has a count near 0, which is not true for GeoMx data. GeoMx measures RNA with probes that hybridize to the tissue, and every probe also binds a small amount of RNA nonspecifically. As a result, every gene collects background counts, even where it is not expressed. In these data no gene has a zero count in any ROI, and after the ROIs are summed every gene has more than 20 counts in every mouse. Both rules would therefore keep every gene, including genes whose counts are only background.
 
