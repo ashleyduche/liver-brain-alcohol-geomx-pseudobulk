@@ -4,7 +4,7 @@ This repository runs a pseudobulk differential gene expression analysis of GeoMx
 
 The DEGs use the same cutoffs as the published analysis, an adjusted p-value ≤ 0.01 and an |log2 fold change| > 0.32.
 
-The published NanoString GeoMx Whole Transcriptome Atlas counts can be accessed from GEO [GSE324193](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE324193). The study includes four APP/PS1 mice, two chronically fed alcohol for 5 weeks (6868, 6870) and two controls (6876, 6880). From each mouse, two to four regions of interest (ROIs) were collected in each of six regions: the plaque-bearing and plaque-free cortex, the plaque-bearing and plaque-free hippocampus, and the periportal and perivenous liver.
+The published NanoString GeoMx Whole Transcriptome Atlas counts can be accessed from GEO [GSE324193](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE324193). The study includes four APP/PS1 mice, two chronically fed alcohol for 5 weeks (6868, 6870) and two controls (6876, 6880). From each mouse, regions of interest (ROIs) were collected in six regions: the plaque-bearing and plaque-free cortex, the plaque-bearing and plaque-free hippocampus, and the periportal and perivenous liver.
 
 > **This is an exploratory analysis.** Each group has only two mice. With fewer than three samples per group, this analysis is considered underpowered, so the genes found here are exploratory and require further validation.
 
