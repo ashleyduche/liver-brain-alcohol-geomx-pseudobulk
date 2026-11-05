@@ -45,6 +45,22 @@ The table below gives the number of pseudobulk DEGs in each ROI type. All 19962 
 | Periportal liver | 12222 | 8 | 2 | 6 |
 | Perivenous liver | 999 | 16 | 6 | 10 |
 
+## The Results in Plain Terms
+
+Each published DEG list is a set of genes that your ROI level analysis called changed by alcohol. For every gene on those lists, the pseudobulk analysis asks the same question again with each mouse as one sample. Figure 5 shows what happened to each gene.
+
+![What the pseudobulk analysis found for the published DEGs](results/figures/fig5_published_degs_in_pseudobulk.png)
+
+**Purple genes were found by both analyses.** These are the published DEGs that still pass the cutoffs when the test only has two alcohol mice and two control mice. They are the strongest candidates, because the change holds up across mice.
+
+**Dark gray genes moved the same way but were not significant.** The pseudobulk analysis sees the same increase or decrease, about the same size as in the published analysis. With only two mice per group, there is not enough evidence to call the change significant.
+
+**Light gray genes also moved the same way but never got an adjusted p value.** DESeq2 sets aside genes it judges too weak to test before it adjusts the p values. This happened mostly in the perivenous liver, where it set aside most genes. These genes were not rejected. They were just not tested for significance.
+
+**The orange number counts new genes.** These genes pass the cutoffs in the pseudobulk analysis but are not on the published list. Only the plaque bearing hippocampus has new genes.
+
+No published DEG went the opposite way in the pseudobulk analysis. The two analyses agree on what alcohol does to these genes. They differ in how sure they can be, because four mice give less evidence than many ROIs.
+
 ## Comparison With the Published DEG Lists
 
 | ROI type | Published DEGs | Pseudobulk DEGs | In both | Published only | Pseudobulk only |
@@ -77,6 +93,7 @@ The figures in `results/figures/` are saved as PDF files for a journal and as 30
 | `fig2_paper_degs_effect_and_significance` | The fold change and significance of each published DEG in both analyses |
 | `fig3_log2FC_heatmaps` | Fold changes from both analyses for every gene in either list |
 | `fig4_pseudobulk_expression_heatmaps` | Expression of the same genes in each mouse, scaled per gene |
+| `fig5_published_degs_in_pseudobulk` | What the pseudobulk analysis found for every published DEG |
 
 The heatmaps are drawn with ComplexHeatmap. Red means higher and blue means lower. In Figure 3, a gray cell in the published column means the gene is not in the published list. In Figure 4, the values are DESeq2 variance stabilized expression scaled across the four mice, so the color shows whether a mouse is above or below that gene's mean.
 

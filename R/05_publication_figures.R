@@ -189,4 +189,61 @@ draw_heatmap_row(expr_heatmaps, packLegend(group_legend, list_legend, z_legend, 
                                            column_gap = unit(8, "mm")),
                  file.path(fig_dir, "fig4_pseudobulk_expression_heatmaps"), width = 7, height = 6.5)
 
+# ---- Figure 5: what happened to each published DEG in the pseudobulk analysis ----
+# Each bar is one ROI type's published DEG list, split by what the pseudobulk analysis found for those genes
+# The number to the right of each bar is the extra genes found only by the pseudobulk analysis
+fate_col <- c("Also found by pseudobulk"            = "#7B3294",
+              "Same direction, not significant"    = "grey65",
+              "Same direction, no adjusted p value" = "grey85")
+
+fate_mat <- matrix(0, nrow = length(fate_col), ncol = length(compare_rois),
+                   dimnames = list(names(fate_col), compare_rois))
+
+for (roi_name in compare_rois) {
+  paper_genes <- gene_tables[[roi_name]] %>% filter(in_paper)
+  fate_mat[1, roi_name] <- sum(paper_genes$in_pseudobulk)
+  fate_mat[2, roi_name] <- sum(paper_genes$reason_not_in_pseudobulk %in% c("FDR above cutoff", "fold change below cutoff"))
+  fate_mat[3, roi_name] <- sum(paper_genes$reason_not_in_pseudobulk %in% "removed by DESeq2 independent filtering")
+}
+
+# Show each list as percentages so the short hippocampus list and the long liver lists can be compared
+fate_pct <- sweep(fate_mat, 2, colSums(fate_mat), "/") * 100
+
+for (ext in c("pdf", "png")) {
+  out <- file.path(fig_dir, paste0("fig5_published_degs_in_pseudobulk.", ext))
+  if (ext == "pdf") pdf(out, width = 7, height = 3.2) else png(out, width = 7, height = 3.2, units = "in", res = 300)
+
+  par(mar = c(6, 13, 2, 8.5), mgp = c(2.2, 0.6, 0), cex = 0.7, las = 1)
+  bp <- barplot(fate_pct[, rev(compare_rois)], horiz = TRUE, col = fate_col, border = "white",
+                names.arg = paste0(roi_labels[rev(compare_rois)], "\n(", colSums(fate_mat)[rev(compare_rois)], " published DEGs)"),
+                xlab = "Percent of the published DEG list", xlim = c(0, 100),
+                main = "What the pseudobulk analysis found for the published DEGs", font.main = 1)
+
+  # Write the gene count inside each piece of the bar when there is room
+  for (j in seq_along(bp)) {
+    roi_name <- rev(compare_rois)[j]
+    left <- 0
+    for (i in seq_len(nrow(fate_pct))) {
+      if (fate_pct[i, roi_name] >= 6) {
+        text(left + fate_pct[i, roi_name] / 2, bp[j], fate_mat[i, roi_name],
+             col = if (i == 1) "white" else "black", cex = 0.9)
+      } else if (fate_mat[i, roi_name] > 0) {
+        # Pieces too thin to hold a number get it written just to their right
+        text(left + fate_pct[i, roi_name] + 1, bp[j], fate_mat[i, roi_name], adj = 0,
+             col = fate_col[i], cex = 0.9, font = 2)
+      }
+      left <- left + fate_pct[i, roi_name]
+    }
+
+    # Genes that only the pseudobulk analysis found
+    n_new <- overlap_summary$only_pseudobulk[overlap_summary$roi == roi_name]
+    new_label <- if (n_new > 0) paste0("+", n_new, " new genes\nfound only by\npseudobulk") else "No new genes"
+    text(102, bp[j], new_label, adj = 0, xpd = TRUE, col = if (n_new > 0) "#E08214" else "grey40", cex = 0.9)
+  }
+
+  legend(x = 50, y = par("usr")[3] - 0.3 * diff(par("usr")[3:4]), xjust = 0.5, yjust = 1, xpd = TRUE,
+         horiz = TRUE, bty = "n", fill = fate_col, border = NA, legend = names(fate_col), cex = 0.9)
+  dev.off()
+}
+
 cat("Saved figures to", fig_dir, "\n")
