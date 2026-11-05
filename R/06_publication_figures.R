@@ -48,6 +48,7 @@ for (ext in c("pdf", "png")) {
 
 # ---- Figure 2: fold change and significance of the paper DEGs in both analyses ----
 # Top row compares log2 fold changes and bottom row compares adjusted p values
+# Paper DEGs that DESeq2 independent filtering left without an FDR are left out of the bottom row
 for (ext in c("pdf", "png")) {
   out <- file.path(fig_dir, paste0("fig2_paper_degs_effect_and_significance.", ext))
   if (ext == "pdf") pdf(out, width = 7, height = 4.8) else png(out, width = 7, height = 4.8, units = "in", res = 300)
@@ -61,11 +62,17 @@ for (ext in c("pdf", "png")) {
 
     plot(tested$paper_log2FC, tested$pb_log2FC, pch = 16, cex = 0.6,
          col = adjustcolor(list_col[tested$list], alpha.f = 0.8), xlim = lims, ylim = lims,
-         xlab = "log2FC, paper (ROIs)", ylab = "log2FC, pseudobulk (animals)",
+         xlab = "log2FC, paper (ROIs)", ylab = "log2FC, pseudobulk (mice)",
          main = roi_labels[[roi_name]], font.main = 1)
     abline(h = 0, v = 0, col = "grey85")
     abline(0, 1, lty = 2, col = "grey40")
     legend("topleft", bty = "n", legend = paste0("r = ", sprintf("%.3f", r), "\nn = ", nrow(tested)))
+
+    # One color legend for the whole figure, in the empty bottom right corner of the perivenous fold change panel
+    if (roi_name == "perivenous") {
+      legend("bottomright", bty = "n", pch = 16, col = list_col[1:2],
+             legend = c("Also a pseudobulk DEG", "Paper only"))
+    }
   }
 
   for (roi_name in compare_rois) {
@@ -78,11 +85,6 @@ for (ext in c("pdf", "png")) {
     abline(h = -log10(cfg$thresholds$fdr), lty = 2, col = "grey40")
     abline(v = -log10(cfg$thresholds$fdr), lty = 2, col = "grey40")
 
-    # One legend for the row, placed in the empty top left corner of the perivenous panel
-    if (roi_name == "perivenous") {
-      legend("topleft", inset = c(0.04, 0), bty = "n", pch = 16, col = list_col[1:2],
-             legend = c("Also a pseudobulk DEG", "Paper only"))
-    }
   }
 
   dev.off()
@@ -121,19 +123,19 @@ for (roi_name in compare_rois) {
 
 
 # ---- Figure 4: pseudobulk expression of every gene in either list ----
-# Values are animal level logCPM scaled per gene, so red is above and blue is below that gene's mean
+# Values are DESeq2 variance stabilized expression scaled per gene, so red is above and blue is below that gene's mean
 z_col <- circlize::colorRamp2(c(-1.5, 0, 1.5), c("blue", "white", "red"))
 group_col <- c("Control" = "grey30", "Alcohol-Treated" = "#1B9E77")
 expr_heatmaps <- list()
 
 for (roi_name in compare_rois) {
   gt <- gene_tables[[roi_name]] %>% filter(!is.na(pb_log2FC))
-  logcpm <- read_csv(file.path(cfg$paths$results_dir, "pseudobulk_counts", paste0(roi_name, "_logCPM.csv")),
-                     show_col_types = FALSE)
+  expr <- read_csv(file.path(cfg$paths$results_dir, "pseudobulk_counts", paste0(roi_name, "_vst.csv")),
+                   show_col_types = FALSE)
 
   # Controls first, then the alcohol animals
   animal_group <- meta %>% distinct(animal, Group) %>% arrange(Group, animal)
-  mat <- logcpm %>% column_to_rownames("gene") %>% as.matrix()
+  mat <- expr %>% column_to_rownames("gene") %>% as.matrix()
   mat <- mat[gt$gene, animal_group$animal]
   z_mat <- t(scale(t(mat)))
 

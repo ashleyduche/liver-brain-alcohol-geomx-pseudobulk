@@ -1,5 +1,5 @@
 # Step 5 compares the pseudobulk DEGs with the published DEG lists for the three ROI types in the paper
-# The published lists come from DESeq2 with each ROI as a sample
+# Both come from DESeq2, but the published lists use each ROI as a sample and the pseudobulk uses each mouse
 
 # Read one sheet of the paper workbook, starting from its "Genes" header row
 read_paper_sheet <- function(path, sheet) {
@@ -30,7 +30,7 @@ for (roi_name in names(cfg$paper_sheets)) {
   # One row per gene in either list, with both sets of results side by side
   gene_table <- tibble(gene = union(paper$gene, degs$gene)) %>%
     left_join(paper, by = "gene") %>%
-    left_join(tab %>% select(gene, pb_log2FC = log2FC, pb_FDR = FDR), by = "gene") %>%
+    left_join(tab %>% select(gene, pb_log2FC = log2FC, pb_pvalue = pvalue, pb_FDR = FDR), by = "gene") %>%
     mutate(in_paper      = gene %in% paper$gene,
            in_pseudobulk = gene %in% degs$gene,
            list          = case_when(in_paper & in_pseudobulk ~ "both",
@@ -38,11 +38,12 @@ for (roi_name in names(cfg$paper_sheets)) {
                                      TRUE                     ~ "pseudobulk only"),
            # Why a paper DEG is not a pseudobulk DEG
            reason_not_in_pseudobulk = case_when(
-             in_pseudobulk                                  ~ NA_character_,
-             !gene %in% rownames(counts)                    ~ "not in GEO counts",
-             is.na(pb_FDR)                                  ~ "removed by the LOQ or expression filter",
-             pb_FDR > cfg$thresholds$fdr                    ~ "FDR above cutoff",
-             TRUE                                           ~ "fold change below cutoff"),
+             in_pseudobulk                    ~ NA_character_,
+             !gene %in% rownames(counts)      ~ "not in GEO counts",
+             !gene %in% tab$gene              ~ "removed by the LOQ filter",
+             is.na(pb_FDR)                    ~ "removed by DESeq2 independent filtering",
+             pb_FDR > cfg$thresholds$fdr      ~ "FDR above cutoff",
+             TRUE                             ~ "fold change below cutoff"),
            same_direction = sign(paper_log2FC) == sign(pb_log2FC)) %>%
     arrange(factor(list, levels = c("both", "paper only", "pseudobulk only")), pb_FDR)
 
@@ -66,7 +67,9 @@ for (roi_name in names(cfg$paper_sheets)) {
     paper_degs_same_direction = sum(tested$same_direction),
     log2FC_correlation        = round(r, 3),
     paper_only_fdr_above      = sum(reasons$n[reasons$reason_not_in_pseudobulk == "FDR above cutoff"]),
-    paper_only_filtered       = sum(reasons$n[reasons$reason_not_in_pseudobulk == "removed by the LOQ or expression filter"]),
+    paper_only_fc_below       = sum(reasons$n[reasons$reason_not_in_pseudobulk == "fold change below cutoff"]),
+    paper_only_indep_filter   = sum(reasons$n[reasons$reason_not_in_pseudobulk == "removed by DESeq2 independent filtering"]),
+    paper_only_loq_filter     = sum(reasons$n[reasons$reason_not_in_pseudobulk == "removed by the LOQ filter"]),
     paper_only_not_in_counts  = sum(reasons$n[reasons$reason_not_in_pseudobulk == "not in GEO counts"])))
 }
 

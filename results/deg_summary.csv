@@ -1,7 +1,7 @@
-roi,genes_tested,n_deg,n_up,n_down
-plaqueCortex,15570,1,0,1
-nonplaqueCortex,18549,0,0,0
-plaqueHippo,16624,527,460,67
-nonplaqueHippo,17024,0,0,0
-periportal,19303,7,0,7
-perivenous,18235,45,22,23
+roi,genes_in_model,genes_with_fdr,n_deg,n_up,n_down
+plaqueCortex,15570,15570,1,0,1
+nonplaqueCortex,18549,18549,0,0,0
+plaqueHippo,16624,14368,700,668,32
+nonplaqueHippo,17024,17024,0,0,0
+periportal,19303,11070,8,2,6
+perivenous,18235,12578,10,1,9

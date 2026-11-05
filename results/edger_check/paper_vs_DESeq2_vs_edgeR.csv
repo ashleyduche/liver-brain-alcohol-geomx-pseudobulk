@@ -1,0 +1,4 @@
+roi,paper_degs,deseq2_degs,edger_degs,all_three,paper_and_deseq2_only,paper_and_edger_only,paper_only,deseq2_and_edger_only,deseq2_only,edger_only
+plaqueHippo,97,700,527,58,8,8,23,402,232,59
+periportal,189,8,7,5,3,2,179,0,0,0
+perivenous,802,10,45,7,3,37,755,0,0,1
