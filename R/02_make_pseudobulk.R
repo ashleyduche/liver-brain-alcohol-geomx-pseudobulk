@@ -1,4 +1,4 @@
-# Step 3 builds one pseudobulk sample per animal for each ROI type
+# Step 2 builds one pseudobulk sample per animal for each ROI type
 # The ROIs from the same animal are not independent, so their counts are summed and the animal becomes the sample
 
 pseudobulk <- list()
@@ -11,11 +11,6 @@ for (roi_name in names(cfg$rois)) {
   if (!is.null(roi_def$pathology)) keep_roi <- keep_roi & meta$pathology == roi_def$pathology
   roi_meta   <- meta[keep_roi, ]
   roi_counts <- counts[, roi_meta$sample_id]
-
-  # Keep genes that are above the LOQ in at least 10% of these ROIs
-  above_loq <- sweep(roi_counts, 2, roi_meta$loq, ">")
-  keep_gene <- rowMeans(above_loq) >= cfg$geomx$gene_detection_rate
-  roi_counts <- roi_counts[keep_gene, ]
 
   # Sum the ROI counts for each animal
   animals <- sort(unique(roi_meta$animal))
@@ -35,6 +30,5 @@ for (roi_name in names(cfg$rois)) {
   write_csv(as_tibble(pb_counts, rownames = "gene"),
             file.path(cfg$paths$results_dir, "pseudobulk_counts", paste0(roi_name, ".csv")))
 
-  cat(sprintf("%-16s %2d ROIs summed into %d animals, %5d of %5d genes above LOQ\n",
-              roi_name, nrow(roi_meta), length(animals), sum(keep_gene), length(keep_gene)))
+  cat(sprintf("%-16s %2d ROIs summed into %d animals\n", roi_name, nrow(roi_meta), length(animals)))
 }

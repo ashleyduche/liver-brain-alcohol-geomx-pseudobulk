@@ -7,14 +7,11 @@ paths:
   paper_gene_lists: "data/paper_gene_lists/glist_all.xlsx"
   results_dir: "results"
 
-# GeoMx QC, where each ROI's LOQ is the larger of min_loq and its NegProbe-WTX count
-geomx:
-  min_loq: 2
-  roi_min_gene_detection: 0.10   # remove ROIs with fewer than 10% of genes above LOQ
-  gene_detection_rate: 0.10      # keep genes above LOQ in at least 10% of an ROI type's ROIs
-
-# A DEG has FDR <= 0.01 and an absolute log2 fold change above 0.32, as in the original analysis
+# The same settings as the published analysis
+# Genes are kept when their counts add up to at least 10 across an ROI type
+# A DEG has an adjusted p value <= 0.01 and an absolute log2 fold change above 0.32
 thresholds:
+  min_rowsum_prefilter: 10
   fdr: 0.01
   abs_log2fc: 0.32
 

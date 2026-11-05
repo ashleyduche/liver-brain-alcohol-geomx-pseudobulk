@@ -1,4 +1,4 @@
-# Step 6 draws the figures that compare the paper DEGs with the pseudobulk DEGs
+# Step 5 draws the figures that compare the paper DEGs with the pseudobulk DEGs
 # Each figure is saved as a PDF for the journal and a 300 dpi PNG for viewing
 # Widths follow journal columns, 3.5 inches for one column and 7 inches for two
 

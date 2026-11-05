@@ -1,4 +1,4 @@
-# Step 5 compares the pseudobulk DEGs with the published DEG lists for the three ROI types in the paper
+# Step 4 compares the pseudobulk DEGs with the published DEG lists for the three ROI types in the paper
 # Both come from DESeq2, but the published lists use each ROI as a sample and the pseudobulk uses each mouse
 
 # Read one sheet of the paper workbook, starting from its "Genes" header row
@@ -40,7 +40,7 @@ for (roi_name in names(cfg$paper_sheets)) {
            reason_not_in_pseudobulk = case_when(
              in_pseudobulk                    ~ NA_character_,
              !gene %in% rownames(counts)      ~ "not in GEO counts",
-             !gene %in% tab$gene              ~ "removed by the LOQ filter",
+             !gene %in% tab$gene              ~ "removed by the low count filter",
              is.na(pb_FDR)                    ~ "removed by DESeq2 independent filtering",
              pb_FDR > cfg$thresholds$fdr      ~ "FDR above cutoff",
              TRUE                             ~ "fold change below cutoff"),
@@ -69,7 +69,7 @@ for (roi_name in names(cfg$paper_sheets)) {
     paper_only_fdr_above      = sum(reasons$n[reasons$reason_not_in_pseudobulk == "FDR above cutoff"]),
     paper_only_fc_below       = sum(reasons$n[reasons$reason_not_in_pseudobulk == "fold change below cutoff"]),
     paper_only_indep_filter   = sum(reasons$n[reasons$reason_not_in_pseudobulk == "removed by DESeq2 independent filtering"]),
-    paper_only_loq_filter     = sum(reasons$n[reasons$reason_not_in_pseudobulk == "removed by the LOQ filter"]),
+    paper_only_low_count      = sum(reasons$n[reasons$reason_not_in_pseudobulk == "removed by the low count filter"]),
     paper_only_not_in_counts  = sum(reasons$n[reasons$reason_not_in_pseudobulk == "not in GEO counts"])))
 }
 

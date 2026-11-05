@@ -1,5 +1,4 @@
 suppressPackageStartupMessages({
-  library(edgeR)
   library(DESeq2)
   library(ComplexHeatmap)
   library(readxl)
@@ -12,6 +11,6 @@ set.seed(1)
 cfg <- read_yaml("config.yml")
 
 # Create the output folders
-for (d in c("processed", "qc", "pseudobulk_counts", "dge_tables", "deg_lists", "comparison", "edger_check")) {
+for (d in c("pseudobulk_counts", "dge_tables", "deg_lists", "comparison", "figures")) {
   dir.create(file.path(cfg$paths$results_dir, d), recursive = TRUE, showWarnings = FALSE)
 }

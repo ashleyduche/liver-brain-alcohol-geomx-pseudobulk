@@ -22,9 +22,8 @@ meta <- raw_meta %>%
                        levels = c("Control", "Alcohol-Treated"))
   )
 
-# Read the counts and set the negative probe row aside for the LOQ
+# Read the counts and remove the negative probe row, as in the published analysis
 counts <- read.csv(cfg$paths$raw_counts_csv, row.names = 1, check.names = FALSE)
-neg_probe <- unlist(counts[cfg$paths$negative_probe, ])
 counts <- counts[rownames(counts) != cfg$paths$negative_probe, ]
 counts <- as.matrix(counts)
 storage.mode(counts) <- "integer"
@@ -32,7 +31,6 @@ storage.mode(counts) <- "integer"
 # Put the count columns in the same order as the metadata rows
 stopifnot(setequal(meta$sample_id, colnames(counts)))
 counts <- counts[, meta$sample_id]
-meta$neg_probe <- as.numeric(neg_probe[meta$sample_id])
 
 cat(sprintf("Read %d genes and %d ROIs from %d animals\n", nrow(counts), ncol(counts), n_distinct(meta$animal)),
     "Animals per group:\n",

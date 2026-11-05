@@ -1,5 +1,5 @@
-# Step 4 tests alcohol against control on the pseudobulk samples with DESeq2
-# DESeq2 is the tool used in the published analysis, so the main difference left is mice instead of ROIs as samples
+# Step 3 tests alcohol against control on the pseudobulk samples with DESeq2
+# Every step follows the published analysis, so the only difference is mice instead of ROIs as samples
 # Each ROI type has 2 control and 2 alcohol animals
 
 deg_summary <- tibble()
@@ -9,8 +9,15 @@ for (roi_name in names(cfg$rois)) {
   pb_group  <- as.data.frame(pseudobulk[[roi_name]]$group)
   rownames(pb_group) <- pb_group$animal
 
-  # Fit the model with group as the only term, using DESeq2's default median of ratios normalization
+  # As in the published analysis, size factors are estimated on all genes before low count genes are removed
   dds <- DESeqDataSetFromMatrix(countData = pb_counts, colData = pb_group, design = ~ Group)
+  dds <- estimateSizeFactors(dds)
+
+  # Remove genes whose counts add up to less than 10, the published pre filter
+  # Summing ROIs does not change a gene's total, so this keeps the same genes as the published filter
+  keep_genes <- rowSums(counts(dds)) >= cfg$thresholds$min_rowsum_prefilter
+  dds <- dds[keep_genes, ]
+
   dds <- DESeq(dds, quiet = TRUE)
 
   # results() is called with its defaults, as in the published analysis, and DEGs are picked afterwards
