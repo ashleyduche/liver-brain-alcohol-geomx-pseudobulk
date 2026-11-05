@@ -1,6 +1,6 @@
 # Pseudobulk Analysis of Alcohol Effects in Liver and Brain GeoMx Data
 
-This repository runs a pseudobulk differential expression analysis on the GeoMx counts, step by step. For each ROI type, such as the plaque-bearing hippocampus, the ROIs that came from the same mouse are summed into one pseudobulk sample. This is repeated for all six ROI types, which gives four pseudobulk samples per ROI type, one for each mouse. After checking the quality of the ROIs, the mice, and the genes, DESeq2 compares the two alcohol pseudobulk samples with the two control pseudobulk samples within each ROI type. The resulting DEGs for each ROI type are then compared with the published DEG lists in `glist_all.xlsx`.
+This repository runs a pseudobulk differential expression analysis on the GeoMx counts, step by step. Within each tissue region, such as the plaque-bearing hippocampus, the ROIs from each mouse are summed into one pseudobulk sample. After quality control of the ROIs, mice, and genes, DESeq2 compares the alcohol and control pseudobulk samples within each region. The resulting DEGs are then compared with the published DEG lists in `glist_all.xlsx`.
 
 The DEGs use the same cutoffs as the published analysis, an adjusted p value of at most 0.01 and an absolute log2 fold change above 0.32. The QC and filtering steps follow the practices taught by Ming Tang in the [Chatomics](https://chatomics.com/) Field Guide, which is hosted at [divingintogeneticsandgenomics.com](https://divingintogeneticsandgenomics.com/learn/guides/).
 
