@@ -2,7 +2,7 @@
 
 This repository runs a pseudobulk differential expression analysis on the GeoMx counts, step by step. Within each tissue region, such as the plaque-bearing hippocampus, the ROIs from each mouse are summed into one pseudobulk sample. After quality control of the ROIs, mice, and genes, DESeq2 compares the alcohol and control pseudobulk samples within each region. The resulting DEGs are then compared with the published DEG lists in `glist_all.xlsx`.
 
-The DEGs use the same cutoffs as the published analysis, an adjusted p value of at most 0.01 and an absolute log2 fold change above 0.32. The QC and filtering steps follow the practices taught by Ming Tang in the [Chatomics](https://chatomics.com/) Field Guide, which is hosted at [divingintogeneticsandgenomics.com](https://divingintogeneticsandgenomics.com/learn/guides/).
+The DEGs use the same cutoffs as the published analysis, an adjusted p-value of at most 0.01 and an absolute log2 fold change above 0.32. The QC and filtering steps follow the practices taught by Ming Tang in the [Chatomics](https://chatomics.com/) Field Guide, which is hosted at [divingintogeneticsandgenomics.com](https://divingintogeneticsandgenomics.com/learn/guides/).
 
 The data are the published NanoString GeoMx Whole Transcriptome Atlas counts from GEO [GSE324193](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE324193). The study includes four APP/PS1 mice. Mice 6868 and 6870 were fed alcohol, and mice 6876 and 6880 are controls. Each mouse contributes two to four ROIs to each of six ROI types across the cortex, the hippocampus, and the liver.
 
@@ -10,7 +10,7 @@ The data are the published NanoString GeoMx Whole Transcriptome Atlas counts fro
 
 ## Why Pseudobulk
 
-ROIs taken from the same mouse share that mouse's genetics, diet, and handling, so they are not independent of each other. Treating each ROI as its own sample counts the same mouse several times, which is called pseudoreplication. Summing the raw counts of the ROIs from each mouse makes the mouse the sample. The test then compares the two alcohol mice with the two control mice, and the variation between mice sets the p values.
+ROIs taken from the same mouse share that mouse's genetics, diet, and handling, so they are not independent of each other. Treating each ROI as its own sample counts the same mouse several times, which is called pseudoreplication. Summing the raw counts of the ROIs from each mouse makes the mouse the sample. The test then compares the two alcohol mice with the two control mice, and the variation between mice sets the p-values.
 
 ## Steps
 
@@ -29,7 +29,7 @@ Each step is its own script in `R/`, and `run_pipeline.R` runs them in order.
 
 **Step 1.** The metadata sheet starts with notes, so the script finds the `*library name` header row and reads the table from there. The mouse ID is part of every sample name, and the script pulls it out. The `NegProbe-WTX` row measures background rather than a gene, so it is set aside. DESeq2 needs raw integer counts, and the script stops if any count is not a whole number.
 
-**Step 2.** Each ROI's library size and upper quartile (Q3) count are compared with its negative probe count, which is its background. An ROI is removed only if its Q3 count is not above background, which would be a technical failure. ROIs that are more than 3 robust z scores from the others of their type are flagged for a closer look but kept.
+**Step 2.** Each ROI's library size and upper quartile (Q3) count are compared with its negative probe count, which is its background. An ROI is removed only if its Q3 count is not above background, which would be a technical failure. ROIs that are more than 3 robust z-scores from the others of their type are flagged for a closer look but kept.
 
 **Step 3.** For each ROI type, the raw counts of the ROIs from each mouse are added together, which gives four samples per ROI type. Counts are summed rather than averaged, as recommended for pseudobulk. The negative probe counts are summed the same way, so each mouse has its own background level.
 
@@ -37,9 +37,9 @@ Each step is its own script in `R/`, and `run_pipeline.R` runs them in order.
 
 **Step 5.** The script counts how many genes have a zero count in each ROI and each mouse. It then keeps a gene when its count is above that mouse's background in at least 2 mice, which is the size of the smallest group.
 
-**Step 6.** DESeq2 fits a model with group as its only term, using its default median of ratios normalization and the Wald test. `results()` is run with `alpha = 0.01` so that DESeq2's independent filtering is tuned to the same cutoff used to call DEGs. A DEG has an adjusted p value of at most 0.01 and an absolute log2 fold change above 0.32. Shrunken fold changes from `lfcShrink(type = "apeglm")` are saved for the MA plots and for ranking, while DEGs use the unshrunken fold change to match the published cutoff. The script saves a p value histogram, a dispersion plot, an MA plot, and a volcano plot for every ROI type.
+**Step 6.** DESeq2 fits a model with group as its only term, using its default median-of-ratios normalization and the Wald test. `results()` is run with `alpha = 0.01` so that DESeq2's independent filtering is tuned to the same cutoff used to call DEGs. A DEG has an adjusted p-value of at most 0.01 and an absolute log2 fold change above 0.32. Shrunken fold changes from `lfcShrink(type = "apeglm")` are saved for the MA plots and for ranking, while DEGs use the unshrunken fold change to match the published cutoff. The script saves a p-value histogram, a dispersion plot, an MA plot, and a volcano plot for every ROI type.
 
-**Step 7.** For every gene in the published list or the pseudobulk list, the script records both fold changes, both adjusted p values, and the reason a published DEG is not a pseudobulk DEG.
+**Step 7.** For every gene in the published list or the pseudobulk list, the script records both fold changes, both adjusted p-values, and the reason a published DEG is not a pseudobulk DEG.
 
 ## Quality Control
 
@@ -60,15 +60,15 @@ Each step is its own script in `R/`, and `run_pipeline.R` runs them in order.
 | Periportal liver | 19962 | 16784 | 3178 |
 | Perivenous liver | 19962 | 15434 | 4528 |
 
-Before choosing this filter, the analysis was also run on all genes. Removing the genes at background gave more small p values in every ROI type. It found more DEGs in the cortex and the liver and about the same number in the plaque-bearing hippocampus.
+Before choosing this filter, the analysis was also run on all genes. Removing the genes at background gave more small p-values in every ROI type. It found more DEGs in the cortex and the liver and about the same number in the plaque-bearing hippocampus.
 
-**Model checks.** Only the plaque-bearing hippocampus has the healthy p value histogram, which has a tall peak near 0 and a flat rest. In the other ROI types the histogram rises toward 1, with a small peak near 0 in the perivenous liver. The Chatomics guides describe this shape as what an underpowered design looks like, rather than a sign that the model is wrong. The dispersion plots show genes scattered around the fitted trend in every ROI type. The MA plots are centered on 0, so the normalization worked.
+**Model checks.** Only the plaque-bearing hippocampus has the healthy p-value histogram, which has a tall peak near 0 and a flat rest. In the other ROI types the histogram rises toward 1, with a small peak near 0 in the perivenous liver. The Chatomics guides describe this shape as what an underpowered design looks like, rather than a sign that the model is wrong. The dispersion plots show genes scattered around the fitted trend in every ROI type. The MA plots are centered on 0, so the normalization worked.
 
 ## Results
 
 The table below gives the number of pseudobulk DEGs in each ROI type.
 
-| ROI type | Genes tested | Genes with an adjusted p value | DEGs | Up in alcohol | Down in alcohol |
+| ROI type | Genes tested | Genes with an adjusted p-value | DEGs | Up in alcohol | Down in alcohol |
 |---|---|---|---|---|---|
 | Plaque-bearing cortex | 12464 | 12464 | 2 | 0 | 2 |
 | Plaque-free cortex | 16272 | 16272 | 0 | 0 | 0 |
@@ -87,7 +87,7 @@ The table below gives the number of pseudobulk DEGs in each ROI type.
 
 ![What the pseudobulk analysis found for the published DEGs](results/figures/fig5_published_degs_in_pseudobulk.png)
 
-**In plain terms.** Each bar in Figure 5 is one of the published DEG lists. Purple genes were also found by the pseudobulk analysis. Dark gray genes changed in the same direction but did not reach the cutoff with only four mice. Light gray genes also changed in the same direction, but DESeq2 set them aside before adjusting the p values, so they never got an adjusted p value. The orange number counts genes that the pseudobulk analysis found but that are not on the published list.
+**In plain terms.** Each bar in Figure 5 is one of the published DEG lists. Purple genes were also found by the pseudobulk analysis. Dark gray genes changed in the same direction but did not reach the cutoff with only four mice. Light gray genes also changed in the same direction, but DESeq2 set them aside before adjusting the p-values, so they never got an adjusted p-value. The orange number counts genes that the pseudobulk analysis found but that are not on the published list.
 
 **Plaque-bearing hippocampus.** The pseudobulk analysis finds 69 of the 97 published DEGs and 640 more. Both alcohol mice change in the same direction for hundreds of genes, so combining the ROIs from each mouse gives a strong signal.
 
@@ -115,10 +115,10 @@ The supplementary figures in `results/figures/supplementary/` show the QC and mo
 | `figS2_sample_pca` | PCA of the four mice in each ROI type |
 | `figS3_sample_correlation` | Correlation between mice in each ROI type |
 | `figS4_gene_filter` | Gene counts over background and genes kept by the filter |
-| `figS5_pvalue_histograms` | DESeq2 p value histograms |
+| `figS5_pvalue_histograms` | DESeq2 p-value histograms |
 | `figS6_dispersion` | DESeq2 dispersion estimates |
 | `figS7_MA_plots` | Shrunken fold change against mean count |
-| `figS8_volcano_plots` | Fold change against adjusted p value, with DEGs in red and blue |
+| `figS8_volcano_plots` | Fold change against adjusted p-value, with DEGs in red and blue |
 
 In Figure 3, a gray cell in the published column means the gene is not in the published list.
 
@@ -141,13 +141,13 @@ Then run the whole pipeline from the project folder.
 Rscript run_pipeline.R
 ```
 
-The settings live in `config.yml`. They include the data paths, the QC thresholds, the background filter, the adjusted p value and fold change cutoffs, and the ROI types. The outputs are saved in `results/`.
+The settings live in `config.yml`. They include the data paths, the QC thresholds, the background filter, the adjusted p-value and fold change cutoffs, and the ROI types. The outputs are saved in `results/`.
 
 | Folder or file | Contents |
 |---|---|
 | `qc/` | ROI QC, sample QC, zero count assessment, and gene filter summary tables |
 | `pseudobulk_counts/` | Summed counts for each ROI type, with one column per mouse |
-| `dge_tables/` | Every tested gene with its log2 fold change, shrunken log2 fold change, p value, and adjusted p value |
+| `dge_tables/` | Every tested gene with its log2 fold change, shrunken log2 fold change, p-value, and adjusted p-value |
 | `deg_lists/` | The DEGs for each ROI type |
 | `deg_summary.csv` | The number of DEGs in each ROI type |
 | `comparison/` | Gene-level comparisons with the published lists and an overlap summary |

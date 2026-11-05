@@ -67,7 +67,7 @@ for (ext in c("pdf", "png")) {
   par(mfrow = c(2, 3), mar = c(3.5, 3.8, 2, 0.5), mgp = c(2.4, 0.6, 0), cex = 0.7, las = 1, cex.main = 0.95)
   for (roi_name in names(cfg$rois)) {
     hist(diagnostics[[roi_name]]$tab$pvalue, breaks = seq(0, 1, 0.02), col = "grey60", border = "white",
-         xlab = "p value", ylab = "Number of genes", main = cfg$rois[[roi_name]]$label, font.main = 1)
+         xlab = "p-value", ylab = "Number of genes", main = cfg$rois[[roi_name]]$label, font.main = 1)
   }
   dev.off()
 }

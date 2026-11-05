@@ -81,7 +81,7 @@ for (ext in c("pdf", "png")) {
 
     plot(-log10(tested$paper_padj), -log10(tested$pb_FDR), pch = 16, cex = 0.6,
          col = adjustcolor(list_col[tested$list], alpha.f = 0.8), ylim = c(0, y_max),
-         xlab = expression(-log[10] ~ "adjusted p, paper"), ylab = expression(-log[10] ~ "FDR, pseudobulk"))
+         xlab = expression(-log[10] ~ "adjusted p-value, paper"), ylab = expression(-log[10] ~ "FDR, pseudobulk"))
     abline(h = -log10(cfg$thresholds$fdr), lty = 2, col = "grey40")
     abline(v = -log10(cfg$thresholds$fdr), lty = 2, col = "grey40")
 
@@ -194,7 +194,7 @@ draw_heatmap_row(expr_heatmaps, packLegend(group_legend, list_legend, z_legend, 
 # The number to the right of each bar is the extra genes found only by the pseudobulk analysis
 fate_col <- c("Also found by pseudobulk"             = "#7B3294",
               "Not significant in 4 mice"           = "grey65",
-              "No adjusted p value"                 = "grey85",
+              "No adjusted p-value"                 = "grey85",
               "Below background, not tested"        = "white")
 
 fate_mat <- matrix(0, nrow = length(fate_col), ncol = length(compare_rois),
