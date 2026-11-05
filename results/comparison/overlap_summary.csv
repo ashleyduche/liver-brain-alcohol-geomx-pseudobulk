@@ -1,4 +1,4 @@
-roi,paper_degs,pseudobulk_degs,shared,only_paper,only_pseudobulk,shared_same_direction,paper_degs_tested,paper_degs_same_direction,log2FC_correlation,paper_only_fdr_above,paper_only_fc_below,paper_only_indep_filter,paper_only_low_count,paper_only_not_in_counts
-plaqueHippo,97,705,63,34,642,63,97,97,1,34,0,0,0,0
-periportal,189,8,8,181,0,8,189,189,0.999,181,0,0,0,0
-perivenous,802,16,16,786,0,16,802,802,1,241,0,545,0,0
+roi,paper_degs,pseudobulk_degs,shared,only_paper,only_pseudobulk,shared_same_direction,paper_degs_tested,paper_degs_same_direction,log2FC_correlation,paper_only_fdr_above,paper_only_fc_below,paper_only_indep_filter,paper_only_background,paper_only_not_in_counts
+plaqueHippo,97,709,69,28,640,69,97,97,1,28,0,0,0,0
+periportal,189,11,11,178,0,11,189,189,1,178,0,0,0,0
+perivenous,802,27,26,776,1,26,801,801,1,672,0,103,1,0

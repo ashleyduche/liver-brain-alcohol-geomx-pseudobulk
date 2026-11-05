@@ -1,0 +1,7 @@
+roi_type,rois,mice,min_rois_per_mouse,median_library_size,median_q3_to_negprobe,genes_with_zero_count,removed,flagged
+nonplaqueCortex,8,4,2,2965033,1.47,0,0,2
+nonplaqueHippo,8,4,2,3156040.5,1.36,0,0,1
+periportal,16,4,4,5435002.5,3.24,0,0,2
+perivenous,16,4,4,6330263,3.01,0,0,1
+plaqueCortex,12,4,3,3350102,1.33,0,0,3
+plaqueHippo,12,4,3,3276387,1.38,0,0,2

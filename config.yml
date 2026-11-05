@@ -7,11 +7,19 @@ paths:
   paper_gene_lists: "data/paper_gene_lists/glist_all.xlsx"
   results_dir: "results"
 
-# The same settings as the published analysis
-# Genes are kept when their counts add up to at least 10 across an ROI type
-# A DEG has an adjusted p value <= 0.01 and an absolute log2 fold change above 0.32
+# ROI and sample QC
+qc:
+  min_q3_to_negprobe: 1      # remove an ROI whose Q3 count is not above its negative probe background
+  outlier_z: 3               # flag an ROI or mouse more than 3 robust z scores from its ROI type
+  min_sample_correlation: 0.8  # flag pairs of mice whose expression correlates below this
+
+# Gene filter, where a gene is kept when it is above background in at least this many mice
+# This is the size of the smallest group, as recommended for small designs
+gene_filter:
+  min_animals_above_background: 2
+
+# A DEG has an adjusted p value <= 0.01 and an absolute log2 fold change above 0.32, as in the published analysis
 thresholds:
-  min_rowsum_prefilter: 10
   fdr: 0.01
   abs_log2fc: 0.32
 

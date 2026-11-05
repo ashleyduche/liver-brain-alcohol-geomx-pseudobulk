@@ -1,0 +1,7 @@
+roi_type,genes,genes_zero_in_any_roi,genes_zero_in_0_mice,genes_zero_in_1_mouse,genes_zero_in_2_mice,genes_zero_in_3_mice,genes_zero_in_4_mice,genes_fail_10_count_rule,min_count
+plaqueCortex,19962,0,19962,0,0,0,0,0,49
+nonplaqueCortex,19962,0,19962,0,0,0,0,0,45
+plaqueHippo,19962,0,19962,0,0,0,0,0,47
+nonplaqueHippo,19962,0,19962,0,0,0,0,0,45
+periportal,19962,0,19962,0,0,0,0,0,22
+perivenous,19962,0,19962,0,0,0,0,0,33

@@ -18,19 +18,24 @@ meta <- raw_meta %>%
     region,
     pathology,
     animal    = str_extract(sample_id, "[0-9]{4}"),
-    Group     = factor(if_else(tolower(treatment) == "ethanol", "Alcohol-Treated", "Control"),
-                       levels = c("Control", "Alcohol-Treated"))
+    Group     = factor(if_else(tolower(treatment) == "ethanol", "Alcohol", "Control"),
+                       levels = c("Control", "Alcohol"))
   )
 
-# Read the counts and remove the negative probe row, as in the published analysis
+# Read the counts and set the negative probe row aside, since it measures background rather than a gene
 counts <- read.csv(cfg$paths$raw_counts_csv, row.names = 1, check.names = FALSE)
+neg_probe <- unlist(counts[cfg$paths$negative_probe, ])
 counts <- counts[rownames(counts) != cfg$paths$negative_probe, ]
 counts <- as.matrix(counts)
+
+# DESeq2 needs raw integer counts, so check that no counts were normalized or rounded before
+stopifnot(all(counts == round(counts)))
 storage.mode(counts) <- "integer"
 
 # Put the count columns in the same order as the metadata rows
 stopifnot(setequal(meta$sample_id, colnames(counts)))
 counts <- counts[, meta$sample_id]
+meta$neg_probe <- as.numeric(neg_probe[meta$sample_id])
 
 cat(sprintf("Read %d genes and %d ROIs from %d animals\n", nrow(counts), ncol(counts), n_distinct(meta$animal)),
     "Animals per group:\n",

@@ -1,4 +1,4 @@
-# Step 5 draws the figures that compare the paper DEGs with the pseudobulk DEGs
+# Step 8 draws the figures that compare the paper DEGs with the pseudobulk DEGs
 # Each figure is saved as a PDF for the journal and a 300 dpi PNG for viewing
 # Widths follow journal columns, 3.5 inches for one column and 7 inches for two
 
@@ -123,14 +123,14 @@ for (roi_name in compare_rois) {
 
 
 # ---- Figure 4: pseudobulk expression of every gene in either list ----
-# Values are DESeq2 variance stabilized expression scaled per gene, so red is above and blue is below that gene's mean
+# Values are DESeq2 rlog expression scaled per gene, so red is above and blue is below that gene's mean
 z_col <- circlize::colorRamp2(c(-1.5, 0, 1.5), c("blue", "white", "red"))
-group_col <- c("Control" = "grey30", "Alcohol-Treated" = "#1B9E77")
+group_col <- c("Control" = "grey30", "Alcohol" = "#1B9E77")
 expr_heatmaps <- list()
 
 for (roi_name in compare_rois) {
   gt <- gene_tables[[roi_name]] %>% filter(!is.na(pb_log2FC))
-  expr <- read_csv(file.path(cfg$paths$results_dir, "pseudobulk_counts", paste0(roi_name, "_vst.csv")),
+  expr <- read_csv(file.path(cfg$paths$results_dir, "pseudobulk_counts", paste0(roi_name, "_rlog.csv")),
                    show_col_types = FALSE)
 
   # Controls first, then the alcohol animals
@@ -192,9 +192,10 @@ draw_heatmap_row(expr_heatmaps, packLegend(group_legend, list_legend, z_legend, 
 # ---- Figure 5: what happened to each published DEG in the pseudobulk analysis ----
 # Each bar is one ROI type's published DEG list, split by what the pseudobulk analysis found for those genes
 # The number to the right of each bar is the extra genes found only by the pseudobulk analysis
-fate_col <- c("Also found by pseudobulk"            = "#7B3294",
-              "Same direction, not significant"    = "grey65",
-              "Same direction, no adjusted p value" = "grey85")
+fate_col <- c("Also found by pseudobulk"             = "#7B3294",
+              "Not significant in 4 mice"           = "grey65",
+              "No adjusted p value"                 = "grey85",
+              "Below background, not tested"        = "white")
 
 fate_mat <- matrix(0, nrow = length(fate_col), ncol = length(compare_rois),
                    dimnames = list(names(fate_col), compare_rois))
@@ -204,6 +205,7 @@ for (roi_name in compare_rois) {
   fate_mat[1, roi_name] <- sum(paper_genes$in_pseudobulk)
   fate_mat[2, roi_name] <- sum(paper_genes$reason_not_in_pseudobulk %in% c("FDR above cutoff", "fold change below cutoff"))
   fate_mat[3, roi_name] <- sum(paper_genes$reason_not_in_pseudobulk %in% "removed by DESeq2 independent filtering")
+  fate_mat[4, roi_name] <- sum(paper_genes$reason_not_in_pseudobulk %in% "removed by the background filter")
 }
 
 # Show each list as percentages so the short hippocampus list and the long liver lists can be compared
@@ -214,7 +216,7 @@ for (ext in c("pdf", "png")) {
   if (ext == "pdf") pdf(out, width = 7, height = 3.2) else png(out, width = 7, height = 3.2, units = "in", res = 300)
 
   par(mar = c(6, 13, 2, 8.5), mgp = c(2.2, 0.6, 0), cex = 0.7, las = 1)
-  bp <- barplot(fate_pct[, rev(compare_rois)], horiz = TRUE, col = fate_col, border = "white",
+  bp <- barplot(fate_pct[, rev(compare_rois)], horiz = TRUE, col = fate_col, border = "grey40", lwd = 0.5,
                 names.arg = paste0(roi_labels[rev(compare_rois)], "\n(", colSums(fate_mat)[rev(compare_rois)], " published DEGs)"),
                 xlab = "Percent of the published DEG list", xlim = c(0, 100),
                 main = "What the pseudobulk analysis found for the published DEGs", font.main = 1)
@@ -230,19 +232,19 @@ for (ext in c("pdf", "png")) {
       } else if (fate_mat[i, roi_name] > 0) {
         # Pieces too thin to hold a number get it written just to their right
         text(left + fate_pct[i, roi_name] + 1, bp[j], fate_mat[i, roi_name], adj = 0,
-             col = fate_col[i], cex = 0.9, font = 2)
+             col = if (i == 1) fate_col[i] else "grey30", cex = 0.9, font = 2)
       }
       left <- left + fate_pct[i, roi_name]
     }
 
     # Genes that only the pseudobulk analysis found
     n_new <- overlap_summary$only_pseudobulk[overlap_summary$roi == roi_name]
-    new_label <- if (n_new > 0) paste0("+", n_new, " new genes\nfound only by\npseudobulk") else "No new genes"
+    new_label <- if (n_new > 1) paste0("+", n_new, " new genes\nfound only by\npseudobulk") else if (n_new == 1) "+1 new gene\nfound only by\npseudobulk" else "No new genes"
     text(102, bp[j], new_label, adj = 0, xpd = TRUE, col = if (n_new > 0) "#E08214" else "grey40", cex = 0.9)
   }
 
   legend(x = 50, y = par("usr")[3] - 0.3 * diff(par("usr")[3:4]), xjust = 0.5, yjust = 1, xpd = TRUE,
-         horiz = TRUE, bty = "n", fill = fate_col, border = NA, legend = names(fate_col), cex = 0.9)
+         horiz = TRUE, bty = "n", fill = fate_col, border = "grey40", legend = names(fate_col), cex = 0.85)
   dev.off()
 }
 

@@ -1,0 +1,7 @@
+roi_type,genes,genes_kept,genes_removed,percent_kept
+plaqueCortex,19962,12464,7498,62.4
+nonplaqueCortex,19962,16272,3690,81.5
+plaqueHippo,19962,13555,6407,67.9
+nonplaqueHippo,19962,12707,7255,63.7
+periportal,19962,16784,3178,84.1
+perivenous,19962,15434,4528,77.3
