@@ -4,7 +4,7 @@ paths:
   metadata_sheet: "Metadata"
   raw_counts_csv: "data/raw/RawCounts_AllSamples.csv"
   negative_probe: "NegProbe-WTX"
-  paper_gene_lists: "data/paper_gene_lists/glist_all.xlsx"
+  published_deg_lists: "data/published_deg_lists"
   results_dir: "results"
 
 # ROI and sample QC
@@ -31,8 +31,5 @@ rois:
   periportal:      {tissue: liver, region: periportal,  pathology: ~,              label: "Periportal Liver"}
   perivenous:      {tissue: liver, region: perivenous,  pathology: ~,              label: "Perivenous Liver"}
 
-# Sheet in the paper gene list workbook that holds each ROI type's DEG list
-paper_sheets:
-  plaqueHippo: "hip"
-  periportal:  "portal"
-  perivenous:  "venous"
+# ROI types with a published DEG list, each saved as data/published_deg_lists/<roi>_published_DEGs.csv
+paper_rois: [plaqueHippo, periportal, perivenous]

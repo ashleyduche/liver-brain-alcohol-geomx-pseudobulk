@@ -5,7 +5,7 @@
 fig_dir <- file.path(cfg$paths$results_dir, "figures")
 dir.create(fig_dir, showWarnings = FALSE)
 
-compare_rois <- names(cfg$paper_sheets)
+compare_rois <- unlist(cfg$paper_rois)
 roi_labels   <- sapply(compare_rois, function(r) cfg$rois[[r]]$label)
 
 # Colors for which list a gene is in, kept apart from the red and blue used for the heatmap values

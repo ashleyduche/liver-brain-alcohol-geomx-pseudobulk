@@ -1,6 +1,6 @@
 # Pseudobulk Analysis of Alcohol Effects in Liver and Brain GeoMx Data
 
-This repository runs a pseudobulk differential expression analysis on GeoMx spatial transcriptomics counts and compares its results with those of the publication "Hepatic and Brain Spatial Gene Expression Changes in Intragastric Alcohol Fed APP/PS1 Alzheimer's Disease Mouse Model." Within each tissue region, the ROIs from each mouse are summed into a single pseudobulk sample. After quality control of the ROIs, mice, and genes, DESeq2 compares the alcohol and control pseudobulk samples within each region. The DEGs from each region are then compared with the published DEG lists in `glist_all.xlsx`.
+This repository runs a pseudobulk differential expression analysis on GeoMx spatial transcriptomics counts and compares its results with those of the publication "Hepatic and Brain Spatial Gene Expression Changes in Intragastric Alcohol Fed APP/PS1 Alzheimer's Disease Mouse Model." Within each tissue region, the ROIs from each mouse are summed into a single pseudobulk sample. After quality control of the ROIs, mice, and genes, DESeq2 compares the alcohol and control pseudobulk samples within each region. The DEGs from each region are then compared with the published DEG lists.
 
 The DEGs use the same cutoffs as the published analysis, an adjusted p-value ≤ 0.01 and an |log2 fold change| > 0.32.
 
@@ -142,6 +142,8 @@ Rscript run_pipeline.R
 ```
 
 The settings live in `config.yml`. They include the data paths, the QC thresholds, the LOQ filter, the adjusted p-value and fold change cutoffs, and the ROI types. The outputs are saved in `results/`.
+
+The published DEG lists are saved in `data/published_deg_lists/`, with one file per ROI type. Each file has the gene, its log2 fold change, and its adjusted p-value from the published analysis.
 
 | Folder or file | Contents |
 |---|---|

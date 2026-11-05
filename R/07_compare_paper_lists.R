@@ -1,23 +1,13 @@
 # Step 7 compares the pseudobulk DEGs with the published DEG lists for the three ROI types in the paper
 # Both come from DESeq2, but the published lists use each ROI as a sample and the pseudobulk uses each mouse
 
-# Read one sheet of the paper workbook, starting from its "Genes" header row
-read_paper_sheet <- function(path, sheet) {
-  raw <- read_excel(path, sheet = sheet, col_names = FALSE, .name_repair = "minimal")
-  header_row <- which(raw[[1]] == "Genes")
-  stopifnot(length(header_row) == 1)
-
-  tibble(gene        = raw[[1]][(header_row + 1):nrow(raw)],
-         paper_log2FC = as.numeric(raw[[2]][(header_row + 1):nrow(raw)]),
-         paper_padj   = as.numeric(raw[[3]][(header_row + 1):nrow(raw)])) %>%
-    filter(!is.na(gene)) %>%
-    distinct(gene, .keep_all = TRUE)
-}
-
 overlap_summary <- tibble()
 
-for (roi_name in names(cfg$paper_sheets)) {
-  paper <- read_paper_sheet(cfg$paths$paper_gene_lists, cfg$paper_sheets[[roi_name]])
+for (roi_name in cfg$paper_rois) {
+  # Each published list has the gene, its log2 fold change, and its adjusted p-value from the published analysis
+  paper <- read_csv(file.path(cfg$paths$published_deg_lists, paste0(roi_name, "_published_DEGs.csv")),
+                    show_col_types = FALSE) %>%
+    select(gene, paper_log2FC = log2FC, paper_padj = padj)
   tab   <- read_csv(file.path(cfg$paths$results_dir, "dge_tables", paste0(roi_name, "_pseudobulk.csv")),
                     show_col_types = FALSE)
   degs  <- read_csv(file.path(cfg$paths$results_dir, "deg_lists", paste0(roi_name, "_DEGs.csv")),
