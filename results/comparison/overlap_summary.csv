@@ -1,0 +1,4 @@
+roi,paper_degs,pseudobulk_degs,shared,only_paper,only_pseudobulk,shared_same_direction,paper_degs_tested,paper_degs_same_direction,log2FC_correlation,paper_only_fdr_above,paper_only_filtered,paper_only_not_in_counts
+plaqueHippo,97,527,66,31,461,66,97,97,1,31,0,0
+periportal,189,7,7,182,0,7,189,189,1,182,0,0
+perivenous,802,45,44,758,1,44,802,802,0.999,758,0,0

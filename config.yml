@@ -1,0 +1,33 @@
+# Published study data from GEO GSE324193
+paths:
+  metadata_xlsx: "data/raw/MetaData.xlsx"
+  metadata_sheet: "Metadata"
+  raw_counts_csv: "data/raw/RawCounts_AllSamples.csv"
+  negative_probe: "NegProbe-WTX"
+  paper_gene_lists: "data/paper_gene_lists/glist_all.xlsx"
+  results_dir: "results"
+
+# GeoMx QC, where each ROI's LOQ is the larger of min_loq and its NegProbe-WTX count
+geomx:
+  min_loq: 2
+  roi_min_gene_detection: 0.10   # remove ROIs with fewer than 10% of genes above LOQ
+  gene_detection_rate: 0.10      # keep genes above LOQ in at least 10% of an ROI type's ROIs
+
+# A DEG has FDR <= 0.01 and an absolute log2 fold change above 0.32, as in the original analysis
+thresholds:
+  fdr: 0.01
+  abs_log2fc: 0.32
+
+rois:
+  plaqueCortex:    {tissue: brain, region: cortex,      pathology: plaque-bearing, label: "Plaque-bearing Cortex"}
+  nonplaqueCortex: {tissue: brain, region: cortex,      pathology: plaque-free,    label: "Plaque-free Cortex"}
+  plaqueHippo:     {tissue: brain, region: hippocampus, pathology: plaque-bearing, label: "Plaque-bearing Hippocampus"}
+  nonplaqueHippo:  {tissue: brain, region: hippocampus, pathology: plaque-free,    label: "Plaque-free Hippocampus"}
+  periportal:      {tissue: liver, region: periportal,  pathology: ~,              label: "Periportal Liver"}
+  perivenous:      {tissue: liver, region: perivenous,  pathology: ~,              label: "Perivenous Liver"}
+
+# Sheet in the paper gene list workbook that holds each ROI type's DEG list
+paper_sheets:
+  plaqueHippo: "hip"
+  periportal:  "portal"
+  perivenous:  "venous"
