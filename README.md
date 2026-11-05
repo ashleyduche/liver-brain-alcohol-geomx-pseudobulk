@@ -1,6 +1,6 @@
 # Pseudobulk Analysis of Alcohol Effects in Liver and Brain GeoMx Data
 
-This repository runs a pseudobulk differential gene expression analysis of GeoMx spatial transcriptomics counts, comparing alcohol-treated and control mice within each tissue region. In each region, such as the plaque-bearing hippocampus, the ROIs from each mouse are summed into a single pseudobulk sample, which gives two alcohol-treated and two control pseudobulk samples per region. After quality control of the ROIs, mice, and genes, DESeq2 tests each region separately for genes that differ between the alcohol-treated and control pseudobulk samples. The DEGs from each region are then compared with the DEG lists reported in the publication "Hepatic and Brain Spatial Gene Expression Changes in Intragastric Alcohol Fed APP/PS1 Alzheimer's Disease Mouse Model."
+This repository runs a pseudobulk differential gene expression analysis of GeoMx spatial transcriptomics counts, comparing alcohol-treated and control mice within each tissue region. In each region, the ROIs from each mouse are summed into a single pseudobulk sample, which gives two alcohol-treated and two control pseudobulk samples per region. After quality control of the ROIs, mice, and genes, DESeq2 tests each region separately for genes that differ between the alcohol-treated and control pseudobulk samples. The DEGs from each region are then compared with the DEG lists reported in the publication "Hepatic and Brain Spatial Gene Expression Changes in Intragastric Alcohol Fed APP/PS1 Alzheimer's Disease Mouse Model."
 
 The DEGs use the same cutoffs as the published analysis, an adjusted p-value ≤ 0.01 and an |log2 fold change| > 0.32.
 
@@ -10,7 +10,7 @@ The published NanoString GeoMx Whole Transcriptome Atlas counts can be accessed 
 
 ## Why Pseudobulk
 
-ROIs taken from the same mouse share that mouse's genetics, diet, and handling, so they are not independent of each other. Treating each ROI as its own sample counts the same mouse several times, which is called pseudoreplication. Summing the raw counts of the ROIs from each mouse makes the mouse the sample. The test then compares the two alcohol mice with the two control mice, and the variation between mice sets the p-values.
+ROIs taken from the same mouse tend to be more similar to each other than to ROIs from other mice, so they are not independent samples. Treating each ROI as its own sample counts the same mouse several times, which is called pseudoreplication and can make p-values smaller than they should be. Summing the raw counts of the ROIs from each mouse makes the mouse the sample. The test then compares the two alcohol-treated mice with the two control mice, so a gene is only significant when its change is consistent across mice.
 
 ## Steps
 
