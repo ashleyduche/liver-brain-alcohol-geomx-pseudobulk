@@ -17,7 +17,7 @@ This repository runs a pseudobulk differential gene expression analysis of GeoMx
 ## Why Pseudobulk
 
 - ROIs from the same mouse share correlated gene expression, which DESeq2 does not account for when treated as independent samples.
-  - Treating them as independent introduces pseudoreplication, which inflates significance and produces artificially small p-values.
+  - This introduces pseudoreplication, inflating significance and producing artificially small p-values.
 - Summing raw counts across each mouse's ROIs makes the mouse the biological replicate, so differential expression is assessed across animals rather than ROIs.
 
 ## Steps
@@ -36,16 +36,16 @@ Each step is its own script in `R/`, and `run_pipeline.R` runs them in order.
 | 8 | `08_publication_figures.R` | Draws the main comparison figures |
 
 **Step 1. Read data**
-- Finds the metadata header row and extracts the mouse ID from each sample name.
-- Removes the `NegProbe-WTX` row from the gene counts and keeps it for calculating the LOQ.
+- Formats metadata and extracts mouse ID from each sample name.
+- Removes the `NegProbe-WTX` row from gene counts and keeps it for calculating the limit of quantification (LOQ).
 
 **Step 2. ROI QC**
-- The negative control probes (NegProbe-WTX) measure nonspecific binding and set each ROI’s limit of quantification (LOQ).
+- The negative control probes (NegProbe-WTX) measure nonspecific binding and set each ROI’s LOQ.
 - ROIs are removed if their upper quartile (Q3) count does not exceed the LOQ, which indicates poor signal.
 - ROIs whose library size or Q3 to LOQ ratio is more than 3 robust z-scores from other ROIs of the same type are flagged but kept.
 
 **Step 3. Pseudobulk**
-- Raw counts are summed, not averaged, across each mouse’s ROIs, giving four samples per ROI type.
+- Raw counts are summed (not averaged) across each mouse’s ROIs, giving four samples per ROI type.
 - Negative probe counts are summed the same way to give each mouse its own LOQ per ROI type.
 
 **Step 4. Sample QC**
@@ -59,7 +59,7 @@ Each step is its own script in `R/`, and `run_pipeline.R` runs them in order.
 **Step 6. DESeq2**
 - The model has group as its only term, with median-of-ratios normalization and the Wald test.
 - `results()` uses `alpha = 0.01` so independent filtering is tuned to the DEG cutoff.
-- A p-value histogram, dispersion plot, MA plot, and volcano plot are saved for every ROI type.
+- A p-value histogram, dispersion plot, MA plot, and volcano plot are saved for each ROI type.
 
 **Step 7. Comparison**
 - Records the log2 fold changes and adjusted p-values from both analyses for every gene in either list.
@@ -67,10 +67,10 @@ Each step is its own script in `R/`, and `run_pipeline.R` runs them in order.
 ## Quality Control
 
 **ROIs**
-- All 72 ROIs passed, and every ROI's Q3 count is above its LOQ.
+- All 72 ROIs passed quality checks, and every ROI's Q3 count is above its LOQ.
 - Q3 is about 3 times the LOQ in the liver but only 1.3 to 1.5 times the LOQ in the brain, so the brain data are closer to the noise floor.
 - Eleven ROIs were flagged for an unusual library size or Q3 to LOQ ratio. Six are brain ROIs from mouse 6870, which has smaller libraries in every brain ROI type.
-- This is a difference across the whole mouse rather than a failed ROI. DESeq2's size factors correct for it, so these ROIs were kept.
+  - This is a difference across the whole mouse rather than a failed ROI. DESeq2's size factors correct for it, so these ROIs were kept.
 
 **Mice**
 - The four mice in each ROI type correlate highly (Pearson r ≥ 0.974), so no sample failed.
@@ -78,12 +78,12 @@ Each step is its own script in `R/`, and `run_pipeline.R` runs them in order.
 - In the other ROI types, the groups separate less cleanly, and mouse 6868 often sits apart from the other three.
 
 **Gene filter**
-- Bulk RNA-seq commonly removes genes with many zeros or fewer than 10 counts in most samples. Both rules assume an unexpressed gene has a count near 0.
-- This is not true for GeoMx. Every probe binds some RNA nonspecifically, so every gene collects background counts even where it is not expressed.
-- In these data no gene has a zero count in any ROI, and after summing every gene has more than 20 counts in every mouse. Both rules would keep every gene, including genes that are only background.
-- The LOQ solves this. It is the count a gene must exceed before its signal can be distinguished from background.
-- The LOQ comes from the negative control probes, which target sequences not in the mouse genome, so their counts measure nonspecific binding alone.
-- Each mouse's LOQ for a region is the sum of its ROIs' negative probe counts in that region. A gene is kept when it is above the LOQ in at least 2 mice, the size of the smallest group.
+- Bulk RNA-seq filters genes with many zeros or low counts (<10), assuming unexpressed genes have near-zero counts.
+  - GeoMx differs because nonspecific probe binding generates background counts even for unexpressed genes.
+- In this dataset, no genes have zero counts, and all exceed 20 counts per mouse after aggregation. Standard filtering would retain all genes, including background noise.
+- The limit of quantification (LOQ) defines the minimum count needed to distinguish gene expression from background.
+- LOQ is calculated using negative control probes targeting sequences absent from the mouse genome, measuring nonspecific binding.
+- For each mouse and region, negative probe counts are summed across ROIs to calculate LOQ. Genes are retained if their counts exceed LOQ in ≥2 mice (smallest group size).
 
 | ROI type | Genes | Kept | Removed |
 |---|---|---|---|
@@ -94,8 +94,8 @@ Each step is its own script in `R/`, and `run_pipeline.R` runs them in order.
 | Periportal liver | 19962 | 16784 | 3178 |
 | Perivenous liver | 19962 | 15434 | 4528 |
 
-- The filter also reduces the number of tests the multiple testing correction must account for.
-- Compared with a run on all genes, it gave more small p-values in every ROI type, more DEGs in the cortex and liver, and about the same number in the plaque-bearing hippocampus.
+- Filtering reduces the number of tests requiring multiple testing correction.
+- Compared with unfiltered analysis, it produced more small p-values across all ROI types, more DEGs in the cortex and liver, and similar DEG counts in the plaque-bearing hippocampus.
 
 **Model checks**
 - If no gene were truly changed, p-values would be uniform between 0 and 1. Truly changed genes add an excess near 0.
