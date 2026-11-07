@@ -59,7 +59,6 @@ Each step is its own script in `R/`, and `run_pipeline.R` runs them in order.
 **Step 6. DESeq2**
 - The model has group as its only term, with median-of-ratios normalization and the Wald test.
 - `results()` uses `alpha = 0.01` so independent filtering is tuned to the DEG cutoff.
-- DEGs use the unshrunken fold change to match the published cutoff. Shrunken fold changes from `lfcShrink(type = "apeglm")` are used for MA plots and ranking.
 - A p-value histogram, dispersion plot, MA plot, and volcano plot are saved for every ROI type.
 
 **Step 7. Comparison**
@@ -171,12 +170,12 @@ The supplementary figures in `results/figures/supplementary/` show the QC and mo
 | `figS4_gene_filter` | Gene counts relative to the LOQ and genes kept by the filter |
 | `figS5_pvalue_histograms` | DESeq2 p-value histograms |
 | `figS6_dispersion` | DESeq2 dispersion estimates |
-| `figS7_MA_plots` | Shrunken fold change against mean count |
+| `figS7_MA_plots` | Fold change against mean count |
 | `figS8_volcano_plots` | Fold change against adjusted p-value, with DEGs in red and blue |
 
 ## Running the Pipeline
 
-The analysis was run with R 4.3.3, DESeq2 1.42.1, apeglm, and ComplexHeatmap 2.18.0.
+The analysis was run with R 4.3.3, DESeq2 1.42.1 and ComplexHeatmap 2.18.0.
 
 ```bash
 git clone https://github.com/ashleyduche/liver-brain-alcohol-geomx-pseudobulk.git
@@ -184,7 +183,7 @@ cd liver-brain-alcohol-geomx-pseudobulk
 ```
 
 ```bash
-Rscript -e 'install.packages(c("tidyverse", "readxl", "yaml", "circlize", "BiocManager"), repos = "https://cloud.r-project.org"); BiocManager::install(c("DESeq2", "apeglm", "ComplexHeatmap"), update = FALSE, ask = FALSE)'
+Rscript -e 'install.packages(c("tidyverse", "readxl", "yaml", "circlize", "BiocManager"), repos = "https://cloud.r-project.org"); BiocManager::install(c("DESeq2", "ComplexHeatmap"), update = FALSE, ask = FALSE)'
 ```
 
 ```bash
@@ -199,7 +198,7 @@ Rscript run_pipeline.R
 |---|---|
 | `qc/` | ROI QC, sample QC, zero count assessment, and gene filter summary tables |
 | `pseudobulk_counts/` | Summed counts for each ROI type, with one column per mouse |
-| `dge_tables/` | Every tested gene with its log2 fold change, shrunken log2 fold change, p-value, and adjusted p-value |
+| `dge_tables/` | Every tested gene with its log2 fold change, p-value, and adjusted p-value |
 | `deg_lists/` | The DEGs for each ROI type |
 | `deg_summary.csv` | The number of DEGs in each ROI type |
 | `comparison/` | Gene-level comparisons with the published lists and an overlap summary |
@@ -217,4 +216,3 @@ Rscript run_pipeline.R
 - Gu Z, Eils R, Schlesner M. Complex heatmaps reveal patterns and correlations in multidimensional genomic data. *Bioinformatics*. 2016.
 - Love MI, Huber W, Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2. *Genome Biology*. 2014.
 - Squair JW, Gautier M, Kathe C, et al. Confronting false discoveries in single-cell differential expression. *Nature Communications*. 2021.
-- Zhu A, Ibrahim JG, Love MI. Heavy-tailed prior distributions for sequence count data: removing the noise and preserving large differences. *Bioinformatics*. 2019.

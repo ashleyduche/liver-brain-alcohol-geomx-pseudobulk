@@ -18,13 +18,9 @@ for (roi_name in names(cfg$rois)) {
   # Genes removed by independent filtering keep their p value but get no adjusted p value (FDR is NA)
   res <- results(dds, contrast = c("Group", "Alcohol", "Control"), alpha = cfg$thresholds$fdr)
 
-  # Shrunken fold changes are kept for the MA plot and for ranking, while DEGs use the unshrunken fold change
-  res_shrunk <- lfcShrink(dds, coef = "Group_Alcohol_vs_Control", type = "apeglm", quiet = TRUE)
-
   # Positive log2 fold change means higher in the alcohol mice
   tab <- tibble(gene = rownames(res), baseMean = res$baseMean, log2FC = res$log2FoldChange,
-                log2FC_shrunk = res_shrunk$log2FoldChange, lfcSE = res$lfcSE,
-                pvalue = res$pvalue, FDR = res$padj) %>%
+                lfcSE = res$lfcSE, pvalue = res$pvalue, FDR = res$padj) %>%
     arrange(pvalue)
   write_csv(tab, file.path(cfg$paths$results_dir, "dge_tables", paste0(roi_name, "_pseudobulk.csv")))
 
@@ -85,7 +81,7 @@ for (ext in c("pdf", "png")) {
   dev.off()
 }
 
-# Figure S7, MA plots with shrunken fold changes, where the cloud should be centered on 0
+# Figure S7, MA plots, where the cloud should be centered on 0
 for (ext in c("pdf", "png")) {
   out <- file.path(supp_dir, paste0("figS7_MA_plots.", ext))
   if (ext == "pdf") pdf(out, width = 7, height = 4.6) else png(out, width = 7, height = 4.6, units = "in", res = 300)
@@ -95,8 +91,8 @@ for (ext in c("pdf", "png")) {
     is_deg <- !is.na(tab$FDR) & tab$FDR <= cfg$thresholds$fdr & abs(tab$log2FC) > cfg$thresholds$abs_log2fc
     ma_col <- ifelse(is_deg & tab$log2FC > 0, "red", ifelse(is_deg, "blue", "grey70"))
     draw_order <- order(is_deg)
-    plot(log10(tab$baseMean[draw_order]), tab$log2FC_shrunk[draw_order], pch = 16, cex = 0.3, col = ma_col[draw_order],
-         xlab = expression(log[10] ~ "mean count"), ylab = "Shrunken log2FC", main = cfg$rois[[roi_name]]$label, font.main = 1)
+    plot(log10(tab$baseMean[draw_order]), tab$log2FC[draw_order], pch = 16, cex = 0.3, col = ma_col[draw_order],
+         xlab = expression(log[10] ~ "mean count"), ylab = "log2FC", main = cfg$rois[[roi_name]]$label, font.main = 1)
     abline(h = 0, col = "grey30")
   }
   dev.off()

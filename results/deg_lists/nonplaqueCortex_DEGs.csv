@@ -1,1 +1,1 @@
-gene,baseMean,log2FC,log2FC_shrunk,lfcSE,pvalue,FDR
+gene,baseMean,log2FC,lfcSE,pvalue,FDR
