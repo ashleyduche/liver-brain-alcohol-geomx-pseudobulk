@@ -16,8 +16,8 @@ This repository runs a pseudobulk differential gene expression analysis of GeoMx
 
 ## Why Pseudobulk
 
-- ROIs from the same mouse share correlated gene expression, which DESeq2 does not account for when they are treated as independent samples.
-- Treating them as independent introduces pseudoreplication, which inflates significance and produces artificially small p-values.
+- ROIs from the same mouse share correlated gene expression, which DESeq2 does not account for when treated as independent samples.
+  - Treating them as independent introduces pseudoreplication, which inflates significance and produces artificially small p-values.
 - Summing raw counts across each mouse's ROIs makes the mouse the biological replicate, so differential expression is assessed across animals rather than ROIs.
 
 ## Steps
